@@ -1,0 +1,83 @@
+<!-- templates/face_recognition/login.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FacialAuth - Login</title>
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo" style="background: url('{% static 'images/logo.svg' %}') center/contain no-repeat;"></div>
+        <p class="subtitle">Sistema Empresarial de Reconocimiento Facial</p>
+
+        <div id="message-container"></div>
+
+        <button class="btn btn-primary" onclick="openFacialLogin()">
+            Iniciar Sesión con Rostro
+        </button>
+
+        <div class="divider">¿Nuevo usuario?</div>
+
+        <p class="info-text">Regístrate para acceder al sistema</p>
+
+        <button class="btn btn-secondary" onclick="window.location.href='{% url 'register' %}'">
+            Crear Cuenta
+        </button>
+
+        <div class="status">
+            <div class="status-dot"></div>
+            Sistema en línea
+        </div>
+
+        <div class="footer">
+            © 2024 Sistema de Reconocimiento Facial<br>
+            Todos los derechos reservados
+        </div>
+    </div>
+
+    <!-- Modal de Login con Video Multimodal -->
+    <div id="facial-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeFacialLogin()">✕</button>
+            <h2 style="margin-bottom: 20px;">Autenticación Multimodal</h2>
+            
+            <div class="info-box" style="margin-bottom: 15px; padding: 10px; background: #f0f8ff; border-radius: 5px;">
+                <strong>Instrucciones:</strong> Mira a la cámara y habla claramente durante 15 segundos
+                <br><small>Duración: 15 segundos (igual que el registro)</small>
+            </div>
+            
+            <div class="video-container">
+                <video id="video" autoplay muted></video>
+                <div class="status-overlay" id="status-text">
+                    Iniciando cámara...
+                </div>
+                <div class="recording-timer" id="login-timer" style="display: none;">0s / 5s</div>
+            </div>
+
+            <button class="btn btn-primary" id="start-login-btn" onclick="startLoginRecording()" disabled>
+                🎥 Iniciar Autenticación
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // URLs de Django para JavaScript
+        const loginUrls = {
+            uploadVideo: "/api/upload-video-login/"
+        };
+        
+        // Mostrar mensajes de Django si existen
+        {% if messages %}
+            document.addEventListener('DOMContentLoaded', function() {
+                {% for message in messages %}
+                    showMessage('{{ message }}', '{{ message.tags }}');
+                {% endfor %}
+            });
+        {% endif %}
+    </script>
+    <script src="{% static 'js/login.js' %}"></script>
+</body>
+</html>

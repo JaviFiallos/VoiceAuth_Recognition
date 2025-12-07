@@ -1,0 +1,133 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Face Recognition System</title>
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="navbar-brand">
+            Face Recognition System
+        </div>
+        <div class="navbar-user">
+            <div class="user-info">
+                <div class="user-name">{{ user_name }}</div>
+                <div class="user-role">{{ user_department }}</div>
+            </div>
+            <a href="{% url 'logout' %}" class="btn-logout">Cerrar Sesión</a>
+        </div>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-label">Total Personas</div>
+                <div class="stat-value" id="total-persons">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-label">Reconocimientos Hoy</div>
+                <div class="stat-value" id="today-recognitions">-</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">AI</div>
+                <div class="stat-label">Estado del Modelo</div>
+                <div class="stat-value" id="model-status" style="font-size: 1.2rem;">-</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Acciones Rápidas</h2>
+            </div>
+            <div class="quick-actions">
+                <a href="{% url 'register' %}" class="action-card">
+                    <div class="action-icon">+</div>
+                    <div class="action-label">Registrar Persona</div>
+                </a>
+                <a href="{% url 'train_model' %}" class="action-card">
+                    <div class="action-icon">AI</div>
+                    <div class="action-label">Entrenar Modelo</div>
+                </a>
+                <a href="{% url 'recognition' %}" class="action-card">
+                    <div class="action-icon">◉</div>
+                    <div class="action-label">Reconocimiento en Vivo</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Tabla de Personas -->
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Personas Registradas</h2>
+                <button class="btn btn-primary" onclick="loadPersons()">
+                    Actualizar
+                </button>
+            </div>
+
+            <div id="loading-table" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Cargando datos...</p>
+            </div>
+
+            <div class="table-container" id="table-container">
+                <table id="persons-table" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Departamento</th>
+                            <th>Huellas</th>
+                            <th>Fecha Registro</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="persons-tbody">
+                    </tbody>
+                </table>
+
+                <div id="empty-state" class="empty-state">
+                    <div class="empty-state-icon">∅</div>
+                    <h3>No hay personas registradas</h3>
+                    <p>Comienza registrando tu primera persona</p>
+                    <br>
+                    <a href="{% url 'register' %}" class="btn btn-primary">
+                        Registrar Primera Persona
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Mensajes -->
+    <div id="message-modal" class="message-modal">
+        <div class="message-content">
+            <div class="message-icon" id="message-icon">✓</div>
+            <div class="message-title" id="message-title">Título</div>
+            <div class="message-text" id="message-text">Mensaje</div>
+            <div class="message-buttons" id="message-buttons">
+                <button class="message-btn" id="message-btn-primary" onclick="closeMessageModal()">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URLs de Django para JavaScript
+        const dashboardUrls = {
+            stats: "{% url 'api_dashboard_stats' %}",
+            personsList: "{% url 'api_persons_list' %}",
+            deletePerson: "{% url 'api_delete_person' %}"
+        };
+    </script>
+    <script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>

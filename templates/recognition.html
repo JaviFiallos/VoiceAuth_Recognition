@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconocimiento en Tiempo Real - Face Recognition System</title>
+    <link rel="stylesheet" href="{% static 'css/recognition.css' %}">
+
+</head>
+<body>
+    <div class="header">
+        <h1>Reconocimiento Facial en Tiempo Real</h1>
+        <a href="{% url 'dashboard' %}" class="btn-back">← Volver al Dashboard</a>
+    </div>
+
+    <div class="container">
+        {% if not model_loaded %}
+        <div class="alert alert-warning">
+            <strong>Modelo no cargado:</strong> Necesitas entrenar el modelo primero.
+            <a href="{% url 'train_model' %}" style="color: #856404; text-decoration: underline;">
+                Ir a entrenar modelo
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="grid">
+            <!-- Video Section -->
+            <div class="video-section">
+                <div class="video-container">
+                    <video id="video" autoplay playsinline></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    <div class="video-overlay" id="overlay"></div>
+                </div>
+
+                <div class="status-bar">
+                    <div class="status-indicator">
+                        <div class="status-dot inactive" id="status-dot"></div>
+                        <span id="status-text">Sistema detenido</span>
+                    </div>
+                    <div>
+                        <span id="fps-counter">0 FPS</span>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" id="start-btn" onclick="startRecognition()" {% if not model_loaded %}disabled{% endif %}>
+                        Iniciar Reconocimiento
+                    </button>
+                    <button class="btn btn-danger" id="stop-btn" onclick="stopRecognition()" disabled>
+                        Detener
+                    </button>
+                </div>
+
+                {% if model_loaded and available_classes %}
+                <div class="model-info">
+                    <h4>Modelo Cargado</h4>
+                    <ul>
+                        <li>✓ Modelo activo y listo</li>
+                        <li>Clases disponibles: {{ available_classes|length }}</li>
+                        <li>Personas: {% for name in available_classes %}{{ name }}{% if not forloop.last %}, {% endif %}{% endfor %}</li>
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Info Section -->
+            <div class="info-section">
+                <div class="info-card">
+                    <h3>Estadísticas en Tiempo Real</h3>
+                    <div class="stat-row">
+                        <span class="stat-label">Rostros detectados:</span>
+                        <span class="stat-value" id="faces-detected">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Reconocimientos:</span>
+                        <span class="stat-value" id="recognitions-count">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Confianza promedio:</span>
+                        <span class="stat-value" id="avg-confidence">0%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Tiempo activo:</span>
+                        <span class="stat-value" id="active-time">00:00</span>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>Registro de Reconocimientos</h3>
+                    <div id="recognition-log"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URLs de Django para JavaScript
+        const recognitionUrls = {
+            recognizeRealtime: "{% url 'api_recognize_realtime' %}"
+        };
+    </script>
+    <script src="{% static 'js/recognition.js' %}"></script>
+</body>
+</html>
+

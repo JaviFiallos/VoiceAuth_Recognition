@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+config/db.sqlite3
+
+# Media files (videos, audios, models generados)
+media/videos/
+media/audio/
+media/temp_login/
+media/voice_samples/
+media/samples/
+media/models/*.h5
+media/models/*.npy
+media/models/*.pkl
+
+# Backup files
+*.backup
+*.OLD
+*.OLD_*
+*_backup.txt
+
+# Documentation and legacy
+docs/
+backups/
+legacy/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+*.bak
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Environment variables
+.env
+.env.local
+
+# Node modules
+node_modules/
+
+# Docker
+docker-compose.override.yml
+
+# Frames extraídos de videos
+media/frames/
+
+# Test files
+test_phase*.py

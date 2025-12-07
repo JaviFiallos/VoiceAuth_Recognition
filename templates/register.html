@@ -1,0 +1,177 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Face Recognition System</title>
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Registro de Usuario</h1>
+            <p>Sistema de Reconocimiento Facial</p>
+        </div>
+
+        <!-- Pasos -->
+        <div class="steps">
+            <div class="step active" id="step-indicator-1">
+                <div class="step-number">1</div>
+                <div class="step-label">Datos Personales</div>
+            </div>
+            <div class="step" id="step-indicator-2">
+                <div class="step-number">2</div>
+                <div class="step-label">Captura Facial</div>
+            </div>
+            <div class="step" id="step-indicator-3">
+                <div class="step-number">3</div>
+                <div class="step-label">Confirmación</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- PASO 1: Datos Personales -->
+            <div class="step-content active" id="step-1">
+                <h2>Datos Personales</h2>
+                <div class="info-box">
+                    Por favor completa tus datos para crear tu cuenta
+                </div>
+
+                <form id="form-datos">
+                    <div class="form-group">
+                        <label>Nombre Completo *</label>
+                        <input type="text" id="nombre" required placeholder="Ej: Juan Pérez">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Correo Electrónico</label>
+                        <input type="email" id="email" placeholder="ejemplo@correo.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Departamento</label>
+                        <select id="department">
+                            <option value="Sistemas">Sistemas</option>
+                            <option value="Recursos Humanos">Recursos Humanos</option>
+                            <option value="Ventas">Ventas</option>
+                            <option value="Administración">Administración</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="buttons">
+                        <a href="{% url 'login' %}" class="btn btn-secondary">← Volver</a>
+                        <button type="button" class="btn btn-primary" onclick="goToStep(2)">
+                            Siguiente →
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- PASO 2: Grabación de Video Multimodal -->
+            <div class="step-content" id="step-2">
+                <h2>Grabación de Video con Audio</h2>
+                <div class="info-box">
+                    Grabaremos un video de 15 segundos con tu rostro y voz para registro multimodal.
+                    <br><strong>Instrucciones:</strong>
+                    <ul style="text-align: left; margin: 10px 0;">
+                        <li>✓ Graba <strong>15 segundos</strong> completos</li>
+                        <li>✓ Mira directamente a la cámara</li>
+                        <li>✓ Mueve tu cabeza lentamente (izquierda, derecha, arriba, abajo)</li>
+                        <li>✓ Habla claramente durante toda la grabación</li>
+                        <li>✓ Mantén buena iluminación y sin ruido de fondo</li>
+                        <li>💡 <strong>Tip:</strong> Registra 3 videos para mejor precisión (puedes volver a registrarte)</li>
+                    </ul>
+                </div>
+
+                <div class="camera-container">
+                    <video id="video" autoplay playsinline muted></video>
+                    <div class="camera-overlay">
+                        <div class="capture-status">
+                            <div id="capture-message">Iniciando cámara...</div>
+                            <div class="capture-counter" id="recording-timer">0s</div>
+                        </div>
+                        <div class="progress-bar" id="progress-bar" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn btn-secondary" onclick="goToStep(1)">← Atrás</button>
+                    <button class="btn btn-primary" id="start-recording-btn" onclick="startRecording()">
+                        🎥 Iniciar Grabación
+                    </button>
+                    <button class="btn btn-primary" id="next-step-btn" onclick="goToStep(3)" disabled>
+                        Siguiente →
+                    </button>
+                </div>
+            </div>
+
+            <!-- PASO 3: Confirmación -->
+            <div class="step-content" id="step-3">
+                <div class="success-icon">✓</div>
+                <h2 style="text-align: center;">¡Registro Completado!</h2>
+                
+                <div class="summary">
+                    <div class="summary-item">
+                        <strong>Nombre:</strong>
+                        <span id="summary-name"></span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>Email:</strong>
+                        <span id="summary-email"></span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>Departamento:</strong>
+                        <span id="summary-department"></span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>Video grabado:</strong>
+                        <span id="summary-video">Sí (10 segundos)</span>
+                    </div>
+                    <div class="summary-item">
+                        <strong>Audio incluido:</strong>
+                        <span id="summary-audio">Sí</span>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Guardando información...</p>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn btn-secondary" onclick="goToStep(2)">← Volver a capturar</button>
+                    <button class="btn btn-primary" onclick="finishRegistration()">
+                        Finalizar Registro
+                    </button>
+                </div>
+
+                <div class="info-box" id="next-step-info" style="margin-top: 20px;">
+                    <strong>💡 Siguiente paso:</strong> El sistema detectará automáticamente cuando haya suficientes usuarios y entrenará los modelos.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Mensajes -->
+    <div id="message-modal" class="message-modal">
+        <div class="message-content">
+            <div class="message-icon" id="message-icon">✓</div>
+            <div class="message-title" id="message-title">Título</div>
+            <div class="message-text" id="message-text">Mensaje</div>
+            <button class="message-btn" id="message-btn-primary" onclick="closeMessageModal()">Aceptar</button>
+        </div>
+    </div>
+
+    <script>
+        // URLs de Django para JavaScript
+        const registerUrls = {
+            uploadVideo: "/api/upload-video/",
+            login: "{% url 'login' %}"
+        };
+    </script>
+    <script src="{% static 'js/register.js' %}"></script>
+</body>
+</html>
